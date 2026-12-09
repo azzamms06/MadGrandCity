@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>MadGrandcity — 1933 Top-Down 3D ASCII Open World</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 1933 VINTAGE ART DECO MAIN MENU (NO-SCROLL FIT) -->
+    <div id="main-menu" class="overlay-screen">
+      <div class="menu-card vintage-1933">
+        <div class="deco-masthead">
+          <span>NO. 1957 — VOL. IX</span>
+          <span>MADGRANDCITY GAZETTE</span>
+          <span id="i18n-edition">TAHUN 1933</span>
+        </div>
+        <h1 class="game-title vintage-title">MADGRANDCITY</h1>
+        <div class="deco-divider" id="i18n-divider">═══════ ✦ Create by Zam.ams ✦ ═══════</div>
+        <pre class="ascii-banner vintage-ascii">╔══[#*#*#]══╦══{(o)}══╦══[!===!]══╦══[$---$]══╦══[*+*]══╗
+║  MADDOWN  ║   NOMI  ║   MABU  ║  RUNDER ║   YUMI  ║
+╚═══════════╩═════════╩═════════╩═════════╩═════════╝</pre>
+
+        <div class="char-select-box">
+          <div class="name-row">
+            <label for="input-player-name" id="i18n-name-label" class="char-select-title" style="margin:0;">NAMA KARAKTER:</label>
+            <input id="input-player-name" type="text" maxlength="18" placeholder="Nama Kamu..." value="Bintang" autocomplete="off" />
+            <button type="button" id="btn-rand-name" class="btn btn-sm" title="Acak Nama">🎲</button>
+            <button type="button" id="btn-menu-lang" class="btn btn-sm">🌐 ID</button>
+          </div>
+          <div class="char-options" id="char-options" style="margin-top:6px;">
+            <button type="button" class="btn btn-char active" data-avatar="👨" data-gender="Cowok" id="btn-gender-m">👨 Cowok</button>
+            <button type="button" class="btn btn-char" data-avatar="👩" data-gender="Cewek" id="btn-gender-f">👩 Cewek</button>
+            <button type="button" class="btn btn-ctrl-mode active" data-mode="PC">🖥️ PC / Mac</button>
+            <button type="button" class="btn btn-ctrl-mode" data-mode="TOUCH">📱 Android / iOS / Tablet</button>
+            <button type="button" class="btn btn-ctrl-mode" data-mode="GAMEPAD">🎮 Controller</button>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-deco btn-deco-primary">▶ MULAI PETUALANGAN</button>
+          <button id="btn-continue" class="btn btn-deco hidden">↻ LANJUTKAN</button>
+          <button id="btn-menu-sound" class="btn btn-deco">🔊 SUARA: ON</button>
+          <button id="btn-menu-full" class="btn btn-deco">⛶ FULLSCREEN</button>
+        </div>
+
+        <div class="controls-grid vintage-grid">
+          <div class="ctrl-item"><span id="i18n-c1">Gerak / Stir</span><span class="ctrl-key">WASD / Stick</span></div>
+          <div class="ctrl-item"><span id="i18n-c2">Curi / Naik Mobil</span><span class="ctrl-key">F / X</span></div>
+          <div class="ctrl-item"><span id="i18n-c3">Masuk Kantor / Kerja</span><span class="ctrl-key">E / A</span></div>
+          <div class="ctrl-item"><span id="i18n-c4">Senjata &amp; Tembak</span><span class="ctrl-key">1–5 / Klik Kanan</span></div>
+          <div class="ctrl-item"><span id="i18n-c5">Waktu &amp; Cuaca</span><span class="ctrl-key">T / C</span></div>
+          <div class="ctrl-item"><span id="i18n-c6">Peta 100km / Klakson</span><span class="ctrl-key">M / H</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-panel hud-top-left">
+        <div class="stat-row">
+          <span>HP [+++]</span>
+          <div class="bar-wrap"><div id="bar-hp" class="bar-fill bar-hp" style="width:100%"></div></div>
+        </div>
+        <div class="stat-row">
+          <span id="i18n-stamina">STAMINA</span>
+          <div class="bar-wrap"><div id="bar-stamina" class="bar-fill bar-stamina" style="width:100%"></div></div>
+        </div>
+        <div class="stat-row">
+          <span id="i18n-hunger">KENYANG</span>
+          <div class="bar-wrap"><div id="bar-hunger" class="bar-fill bar-hunger" style="width:100%"></div></div>
+        </div>
+        <div class="money-rep">
+          <span class="cash-val" id="hud-cash">$1200</span>
+          <span class="rep-val" id="hud-rep">REP 0</span>
+        </div>
+        <div class="wanted-stars" id="hud-wanted">☆☆☆☆☆</div>
+      </div>
+
+      <div class="hud-panel hud-mission" id="hud-mission">
+        <div class="mission-title" id="mission-title">JELAJAHI MADGRANDCITY</div>
+        <div id="mission-desc">Masuk Kantor Profesi [E] untuk melamar &amp; bekerja, atau kendarai mobil [F].</div>
+      </div>
+
+      <div class="hud-panel hud-top-right">
+        <div class="district-tag" id="hud-district">MadDown (Pusat Kota)</div>
+        <div class="coords-tag" id="hud-coords">1500m, 1500m | 12:00</div>
+        <div class="weather-tag" id="hud-weather">☀ CERAH | 🌅 PAGI</div>
+        <canvas id="minimap-canvas" width="136" height="136" title="Klik untuk Peta 100km (M)"></canvas>
+        <div class="hud-btns">
+          <button id="btn-lang" class="btn btn-sm" title="Bahasa / Language">🌐 ID</button>
+          <button id="btn-cam" class="btn btn-sm" title="Mode Kontrol">🎮</button>
+          <button id="btn-phase" class="btn btn-sm" title="Ubah Pagi/Siang/Sore/Malam [T]">🌅</button>
+          <button id="btn-weather" class="btn btn-sm" title="Ganti Cuaca [C]">🌦️</button>
+          <button id="btn-time-mode" class="btn btn-sm" title="Mode Waktu: Real-Time / Cepat">🕒</button>
+          <button id="btn-map" class="btn btn-sm" title="Peta 100km [M]">🗺️</button>
+          <button id="btn-full" class="btn btn-sm" title="Fullscreen">⛶</button>
+          <button id="btn-sound" class="btn btn-sm" title="Suara">🔊</button>
+          <button id="btn-pause" class="btn btn-sm" title="Menu">⏸</button>
+        </div>
+      </div>
+
+      <div class="hud-panel hud-bottom-left" id="hud-vehicle">
+        <div class="speedo" id="hud-speed">0 km/h</div>
+        <div id="hud-mode">Mode: Jalan Kaki (Top-Down)</div>
+        <div id="hud-job" style="color:#38ef7d;font-size:11px;margin-top:2px;">Profesi: Warga Bebas</div>
+        <div id="hud-weapon" style="color:#f3d678;font-size:11px;margin-top:2px;">Senjata [1-5]: Tangan Kosong</div>
+      </div>
+
+            <div id="prompt-pill" class="prompt-pill hidden">Tekan [E] untuk interaksi</div>
+      <div id="gamepad-hint-bar" class="gamepad-hint-bar hidden">🎮 [L-Stick] Gerak/Stir | [R-Stick] Aim | [RT] Tembak/Gas | [LT] Rem | [A] Interaksi | [X] Mobil | [LB/RB] Senjata</div>
+
+      <!-- Touch / On-screen controls (Android / iPhone / Tablet) -->
+      <div class="touch-controls hidden" id="touch-controls">
+        <div class="dpad">
+          <div></div>
+          <button class="touch-btn" data-key="KeyW">▲</button>
+          <div></div>
+          <button class="touch-btn" data-key="KeyA">◀</button>
+          <button class="touch-btn" data-key="KeyS">▼</button>
+          <button class="touch-btn" data-key="KeyD">▶</button>
+        </div>
+        <div class="action-pad">
+          <button class="touch-btn" id="touch-interact">E 🚪</button>
+          <button class="touch-btn" id="touch-car">F 🚗</button>
+          <button class="touch-btn" id="touch-action">🎯 Tembak</button>
+          <button class="touch-btn" id="touch-weapon">🔫 Ganti</button>
+          <button class="touch-btn" id="touch-brake">🛑 Rem</button>
+          <button class="touch-btn" id="touch-horn">H 📣</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAIL 30s COUNTDOWN OVERLAY -->
+    <div id="jail-overlay" class="hidden">
+      <div class="jail-card">
+        <div class="jail-title" id="jail-title">🚓 DITANGKAP POLISI</div>
+        <div class="jail-desc" id="jail-desc">Kamu sedang ditahan di Kantor Polisi MadDown.</div>
+        <div class="jail-timer" id="jail-timer">30s</div>
+      </div>
+    </div>
+
+    <!-- TOASTS -->
+    <div id="toast-container"></div>
+
+    <!-- INTERACTION / SHOP / SOCIAL MODAL -->
+    <div id="modal-overlay" class="hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title" id="modal-title">Interaksi</div>
+          <button id="modal-close" class="btn btn-sm">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+                <div class="modal-options" id="modal-options"></div>
+        <div id="modal-gp-hint" class="modal-gp-hint hidden">🎮 [L-Stick / D-Pad] Pilih | [R-Stick] Scroll | [A] Tekan | [B] Tutup</div>
+      </div>
+    </div>
+
+    <!-- FULL 3KM WORLD MAP OVERLAY -->
+    <div id="worldmap-overlay" class="hidden">
+      <div class="worldmap-card">
+        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+          <span id="i18n-map-title" style="color:var(--neon-cyan);font-weight:800;">PETA MADGRANDCITY (100 KM × 100 KM)</span>
+          <button id="worldmap-close" class="btn btn-sm">Tutup [M]</button>
+        </div>
+        <canvas id="fullmap-canvas" width="540" height="540"></canvas>
+        <div id="i18n-map-legend" style="font-size:11px;color:var(--text-muted);text-align:center;">
+          Cyan: Kamu | Biru Tua: Danau/Laut | Hijau: Hutan/Taman | Emas: Pantai | Kuning: Toko/Kantor
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
